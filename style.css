@@ -1,0 +1,456 @@
+/* ==========================================================================
+   NARUTO RASENGAN - CUSTOM DESIGN SYSTEM (style.css)
+   ========================================================================== */
+/* Design Tokens & Variables */
+:root {
+    --bg-dark: #070b13;
+    --chakra-blue: #00d2ff;
+    --chakra-deep: #0066ff;
+    --chakra-gold: #ffd700;
+    --glow-color: rgba(0, 210, 255, 0.4);
+    --glow-intense: rgba(0, 210, 255, 0.8);
+    --glass-bg: rgba(10, 18, 32, 0.65);
+    --glass-border: rgba(0, 210, 255, 0.18);
+    --text-primary: #f0f4f8;
+    --text-muted: #8a9bb4;
+    --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Orbitron', sans-serif;
+}
+/* Global Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+    font-family: var(--font-primary);
+    color: var(--text-primary);
+}
+/* App Container */
+#app-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+/* Webcam Element - Keep hidden as we render it directly to Canvas */
+#webcam {
+    display: none;
+}
+/* Canvas Overlay - Fullscreen and responsive */
+#output-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background-color: #000;
+}
+/* Premium Glassmorphic HUD Panel */
+.hud-panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), 
+                0 0 15px rgba(0, 210, 255, 0.15);
+    z-index: 10;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+/* HUD Overlay Placement */
+#hud-overlay {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    width: 340px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+/* HUD Header styling */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 12px;
+}
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.logo-icon {
+    font-size: 1.2rem;
+    animation: pulse-glow 1.5s infinite alternate;
+}
+header h1 {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--text-primary);
+    text-shadow: 0 0 8px rgba(0, 210, 255, 0.4);
+}
+.system-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+.status-dot.green {
+    background-color: #00ff66;
+    box-shadow: 0 0 8px #00ff66;
+}
+#fps-counter {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+/* HUD Body Details */
+.hud-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+/* Chakra status state display */
+.status-box {
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--text-muted);
+}
+.status-value {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+.status-idle {
+    color: var(--text-muted);
+}
+.status-detected {
+    color: #4facfe;
+    text-shadow: 0 0 10px rgba(79, 172, 254, 0.4);
+    animation: text-pulse 1.5s infinite;
+}
+.status-charging {
+    color: var(--chakra-blue);
+    text-shadow: 0 0 12px rgba(0, 210, 255, 0.6);
+    animation: text-pulse 0.8s infinite alternate;
+}
+.status-max {
+    color: #ffd700;
+    text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+    animation: max-glow 0.5s infinite alternate;
+}
+.status-strike {
+    color: #ff4500;
+    text-shadow: 0 0 15px rgba(255, 69, 0, 0.8);
+    animation: text-pulse 0.3s infinite alternate;
+}
+/* Charge progress and percentage display */
+.charge-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.charge-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+.percentage-glow {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--chakra-blue);
+    text-shadow: 0 0 10px var(--glow-color);
+    line-height: 1;
+}
+.progress-bar-container {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--chakra-deep), var(--chakra-blue));
+    box-shadow: 0 0 8px var(--chakra-blue);
+    border-radius: 4px;
+    transition: width 0.1s linear;
+}
+/* Controls */
+.controls-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 14px;
+}
+.control-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.control-label {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+}
+.control-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.control-desc {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+}
+/* Toggle Switches */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 20px;
+}
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.1);
+    transition: .3s;
+    border-radius: 34px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 2px;
+    bottom: 2px;
+    background-color: var(--text-muted);
+    transition: .3s;
+    border-radius: 50%;
+}
+input:checked + .slider {
+    background-color: rgba(0, 210, 255, 0.2);
+    border-color: rgba(0, 210, 255, 0.4);
+}
+input:checked + .slider:before {
+    transform: translateX(18px);
+    background-color: var(--chakra-blue);
+    box-shadow: 0 0 8px var(--chakra-blue);
+}
+/* Modal Overlay for Instructions */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(4, 6, 12, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+.modal-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.modal-content {
+    width: 90%;
+    max-width: 500px;
+    padding: 32px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    animation: scale-up 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.modal-content h2 {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--text-primary);
+    text-shadow: 0 0 15px rgba(0, 210, 255, 0.5);
+}
+.modal-content .subtitle {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--chakra-blue);
+    margin-top: -12px;
+    font-weight: 600;
+}
+.instructions-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-align: left;
+    margin: 10px 0;
+}
+.step {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    padding: 10px 14px;
+    border-radius: 10px;
+}
+.step-num {
+    font-family: var(--font-display);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(0, 210, 255, 0.15);
+    border: 1px solid var(--chakra-blue);
+    color: var(--chakra-blue);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+.step-text {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--text-primary);
+}
+/* Glowing Button */
+.glow-button {
+    font-family: var(--font-display);
+    background: linear-gradient(135deg, var(--chakra-deep), var(--chakra-blue));
+    border: none;
+    color: white;
+    padding: 14px 28px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(0, 210, 255, 0.3),
+                inset 0 1px rgba(255, 255, 255, 0.2);
+    transition: all 0.2s ease;
+}
+.glow-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 25px rgba(0, 210, 255, 0.6),
+                inset 0 1px rgba(255, 255, 255, 0.4);
+}
+.glow-button:active {
+    transform: translateY(1px);
+    box-shadow: 0 0 10px rgba(0, 210, 255, 0.4);
+}
+/* Notification Banner */
+#notification-banner {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #ff4a4a;
+    border-color: rgba(255, 74, 74, 0.3);
+    box-shadow: 0 4px 20px rgba(255, 74, 74, 0.15);
+    transition: all 0.3s ease;
+}
+#notification-banner.hidden {
+    bottom: -100px;
+    opacity: 0;
+}
+/* Keyframes & Animations */
+@keyframes pulse-glow {
+    from {
+        text-shadow: 0 0 2px rgba(0, 210, 255, 0.2);
+        opacity: 0.7;
+    }
+    to {
+        text-shadow: 0 0 12px rgba(0, 210, 255, 0.8);
+        opacity: 1;
+    }
+}
+@keyframes text-pulse {
+    from {
+        opacity: 0.8;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes max-glow {
+    from {
+        text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    }
+    to {
+        text-shadow: 0 0 25px rgba(255, 215, 0, 0.9);
+        transform: scale(1.02);
+    }
+}
+@keyframes scale-up {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+/* Responsive Scaling for Small Viewports */
+@media (max-width: 480px) {
+    #hud-overlay {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+    }
+    .modal-content {
+        padding: 20px;
+    }
+}

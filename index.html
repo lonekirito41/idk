@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naruto Rasengan - Real-Time Hand Tracking</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Link to Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- MediaPipe CDN Scripts -->
+    <!-- Camera Utils: Helps grab frames from the webcam -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.js" crossorigin="anonymous"></script>
+    <!-- MediaPipe Hands: The core hand tracking ML model -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4/hands.js" crossorigin="anonymous"></script>
+    <!-- MediaPipe Drawing Utils: Helper to draw skeleton/landmarks (for debug/visuals) -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3/drawing_utils.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div id="app-container">
+        <!-- Hidden video element. We process frames from this and render them on our canvas. -->
+        <video id="webcam" autoplay playsinline muted></video>
+        <!-- Main interactive canvas where webcam frames and Rasengan visual effects are drawn -->
+        <canvas id="output-canvas"></canvas>
+        <!-- Glassmorphic HUD overlay -->
+        <div id="hud-overlay" class="hud-panel">
+            <header>
+                <div class="logo-container">
+                    <span class="logo-icon">⚡</span>
+                    <h1>CHAKRA CONTROLLER</h1>
+                </div>
+                <div class="system-status">
+                    <span class="status-dot green"></span>
+                    <span id="fps-counter">FPS: --</span>
+                </div>
+            </header>
+            <div class="hud-body">
+                <!-- Status Message -->
+                <div class="status-box">
+                    <div class="label">Chakra State</div>
+                    <div id="chakra-status" class="status-value status-idle">STANDBY</div>
+                </div>
+                <!-- Charge Progress Section -->
+                <div class="charge-section">
+                    <div class="charge-info">
+                        <span class="label">Rasengan Charge</span>
+                        <span id="charge-percentage" class="percentage-glow">0%</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div id="charge-progress-bar" class="progress-bar"></div>
+                    </div>
+                </div>
+                <!-- Interactive controls -->
+                <div class="controls-section">
+                    <div class="control-row">
+                        <label for="toggle-landmarks" class="control-label">
+                            <span class="control-title">Show Landmarks</span>
+                            <span class="control-desc">Render hand tracking skeleton</span>
+                        </label>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-landmarks">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="control-row">
+                        <label for="toggle-performance" class="control-label">
+                            <span class="control-title">Performance Mode</span>
+                            <span class="control-desc">Optimizes for lower-end GPUs</span>
+                        </label>
+                        <label class="switch">
+                            <input type="checkbox" id="toggle-performance">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Instructions Overlay Modal -->
+        <div id="instructions-modal" class="modal-overlay">
+            <div class="modal-content hud-panel">
+                <h2>🌀 RASENGAN GENERATOR 🌀</h2>
+                <p class="subtitle">Real-Time Computer Vision Chakra Channeling</p>
+                
+                <div class="instructions-steps">
+                    <div class="step">
+                        <div class="step-num">1</div>
+                        <div class="step-text">Allow webcam access when prompted by the browser.</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">2</div>
+                        <div class="step-text">Raise <strong>one hand</strong> for a normal Rasengan, or <strong>both hands</strong> for dual Rasengans!</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">3</div>
+                        <div class="step-text">Bring both hands <strong>close together</strong> to fuse them into a single <strong>BIG Rasengan</strong>!</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">4</div>
+                        <div class="step-text">Hold hands together to charge (up to 4s) to activate lightning arcs and sage power.</div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">5</div>
+                        <div class="step-text"><strong>Push a hand forward</strong> rapidly towards the camera to unleash a <strong>Screen Strike</strong> (crack the lens, shake the view, and emit shockwaves!).</div>
+                    </div>
+                </div>
+                <button id="start-btn" class="glow-button">COMMENCE TRAINING</button>
+            </div>
+        </div>
+        <!-- Notification banner for errors/guidance -->
+        <div id="notification-banner" class="hud-panel hidden">
+            <span id="notification-text">Webcam required for tracking.</span>
+        </div>
+    </div>
+    <!-- Application Logic -->
+    <script src="script.js"></script>
+</body>
+</html>
